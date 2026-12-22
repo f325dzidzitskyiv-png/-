@@ -1,0 +1,85 @@
+#include <iostream>
+#include <vector>
+#include <algorithm>
+#include <numeric>
+#include <climits>
+
+
+#ifdef _WIN32
+#include <windows.h>
+#endif
+
+using namespace std;
+
+int main() {
+#ifdef _WIN32
+    SetConsoleCP(CP_UTF8);
+    SetConsoleOutputCP(CP_UTF8);
+#endif
+
+    int n;
+    cout << "Введіть кількість елементів масиву: ";
+
+    if (!(cin >> n) || n <= 0) {
+        cout << "Некоректна кількість елементів!";
+        return 1;
+    }
+
+    vector<int> a(n);
+
+    cout << "Введіть елементи масиву: ";
+
+    for (int i = 0; i < n; i++) {
+        if (!(cin >> a[i])) {
+            cout << "Введіть ціле число!";
+            return 1;
+        }
+    }
+
+    long long product = 1;
+    bool overflow = false;
+
+    for (int i = 1; i < n; i += 2) {
+        if (a[i] == 0) {
+            product = 0;
+            break;
+        }
+    }
+
+    if (product != 0) {
+        for (int i = 1; i < n; i += 2) {
+            long long x = a[i];
+
+            if ((x > 0 && (product > LLONG_MAX / x ||
+                product < LLONG_MIN / x)) ||
+                (x < 0 && ((product > 0 && x < LLONG_MIN / product) ||
+                    (product < 0 && product < LLONG_MAX / x)))) {
+                overflow = true;
+                break;
+            }
+
+            product *= x;
+        }
+    }
+
+    if (n < 2)
+        cout << "Немає елементів з парними номерами." << endl;
+    else if (overflow)
+        cout << "Переповнення добутку." << endl;
+    else
+        cout << "Добуток: " << product << endl;
+
+    if (count(a.begin(), a.end(), 0) >= 2) {
+        auto firstZero = find(a.begin(), a.end(), 0);
+        auto lastZero = find(a.rbegin(), a.rend(), 0).base() - 1;
+
+        long long sum = accumulate(firstZero + 1, lastZero, 0LL);
+
+        cout << "Сума між нулями: " << sum << endl;
+    }
+    else {
+        cout << "У масиві менше двох нулів." << endl;
+    }
+
+    return 0;
+}
