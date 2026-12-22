@@ -1,0 +1,94 @@
+#include <iostream>
+#include <vector>
+#ifdef _WIN32
+#include <windows.h>
+#endif
+
+using namespace std;
+
+template <typename T>
+class Stack {
+private:
+    vector<T> elements;
+
+public:
+    Stack() = default;
+    Stack(const Stack<T>& other) = default;
+
+    // Додавання елемента у стек
+    void push(const T& value) {
+        elements.push_back(value);
+    }
+
+    // Вилучення верхнього елемента
+    bool pop(T& value) {
+        if (elements.empty()) {
+            return false;
+        }
+        value = elements.back();
+        elements.pop_back();
+        return true;
+    }
+
+    // Виведення стека
+    void print() const {
+        if (elements.empty()) {
+            cout << "Стек порожній" << endl;
+            return;
+        }
+
+        for (auto it = elements.rbegin();
+            it != elements.rend(); ++it) {
+            cout << *it << " ";
+        }
+        cout << endl;
+    }
+};
+
+int main() {
+#ifdef _WIN32
+    SetConsoleCP(CP_UTF8);
+    SetConsoleOutputCP(CP_UTF8);
+#endif
+
+    Stack<int> stack1;
+    int n, value;
+
+    cout << "Введіть кількість елементів: ";
+    if (!(cin >> n) || n <= 0) {
+        cout << "Помилка: неправильна кількість елементів." << endl;
+        return 1;
+    }
+
+    cout << "Введіть елементи стека: ";
+    for (int i = 0; i < n; ++i) {
+        if (!(cin >> value)) {
+            cout << "Помилка введення!" << endl;
+            return 1;
+        }
+        stack1.push(value);
+    }
+
+    cout << "Початковий стек: ";
+    stack1.print();
+
+    // Копіювання стека
+    Stack<int> stack2(stack1);
+    cout << "Копія стека: ";
+    stack2.print();
+
+    if (stack1.pop(value)) {
+        cout << "Вилучений елемент: " << value << endl;
+    }
+    else {
+        cout << "Стек порожній" << endl;
+    }
+
+    cout << "Стек після вилучення: ";
+    stack1.print();
+
+    cout << "Копія стека залишилася без змін: ";
+    stack2.print();
+
+    return 0;
+}
